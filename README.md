@@ -1,120 +1,74 @@
-<p align="center">
-  <img src="https://img.icons8.com/color/96/000000/artificial-intelligence.png" alt="AI Icon" width="80"/>
-</p>
+# ClearBox
 
-<h1 align="center">
-  <span style="color:#2563eb;">📧 ClearBox</span>
-</h1>
+![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-3.1-000000?logo=flask&logoColor=white)
+![Transformers](https://img.shields.io/badge/Hugging_Face-Transformers-FFD21E?logo=huggingface&logoColor=black)
 
-<p align="center">
-  <span style="color:#10b981;">Sistema inteligente para classificação automática de emails</span>
-</p>
+Classificação automática de e-mails como **Produtivo** ou **Improdutivo**, com geração de
+resposta sugerida. Backend Flask + frontend em JS puro (upload de `.txt`/`.pdf`, extração
+de PDF no navegador com PDF.js, histórico local e modo escuro).
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Python-3.9%2B-blue.svg" />
-  <img src="https://img.shields.io/badge/Flask-3.0-green.svg" />
-  <img src="https://img.shields.io/badge/Hugging_Face-Transformers-yellow.svg" />
-  <img src="https://img.shields.io/badge/Frontend-Vanilla_JS-orange.svg" />
-  <img src="https://img.shields.io/badge/Status-Completo-brightgreen.svg" />
-</p>
+## Como funciona
 
----
+Classificação em duas camadas:
 
-## 📝 <span style="color:#6366f1;">Descrição do Projeto</span>
+1. **Zero-shot classification** com [`facebook/bart-large-mnli`](https://huggingface.co/facebook/bart-large-mnli)
+   (Hugging Face Transformers) — não é um modelo fine-tuned para este domínio, apenas
+   aplicado via zero-shot sobre as categorias "Produtivo"/"Improdutivo".
+2. **Rede de segurança baseada em regras** (palavras-chave em PT/EN) que ajusta o resultado
+   em casos onde a confiança do modelo é baixa.
 
-Sistema completo de classificação de emails que utiliza um modelo de linguagem avançado (IA) para categorizar conteúdo como <span style="color:#10b981;"><strong>Produtivo</strong></span> ou <span style="color:#ef4444;"><strong>Improdutivo</strong></span> e gerar respostas automáticas personalizadas.
+A resposta automática sugerida é escolhida por template, de acordo com a categoria e
+palavras-chave identificadas no conteúdo — não é gerada por um LLM.
 
----
+## Stack
 
-## ✨ <span style="color:#0ea5e9;">Funcionalidades</span>
+- **Backend:** Python 3.9+, Flask, Hugging Face Transformers, PyTorch, NLTK
+- **Frontend:** HTML/CSS/JS vanilla, Tailwind (via CDN), PDF.js
 
-### <span style="color:#22d3ee;">Frontend</span>
-* 🗂️ **Upload Inteligente**: arrastar e soltar arquivos .txt e .pdf
-* 📄 **Extração de PDF no cliente** com PDF.js
-* 🌙 **Modo Escuro persistente**
-* 🕑 **Histórico de Classificações** no navegador
-* ⚡ **Interface Reativa** com animações e toasts
+## Rodando localmente
 
-### <span style="color:#22d3ee;">Backend</span>
-* 🤖 **Classificação com IA (DeBERTa - Zero-Shot)**
-* 🛡️ **Lógica Híbrida** com rede de segurança baseada em regras
-* 🔗 **API RESTful** com endpoints de saúde e documentação
-* 📝 **Respostas Contextuais automáticas**
-* 🏷️ **Destaque de Palavras-Chave** produtivas/improdutivas
-
----
-
-## 🛠️ <span style="color:#f59e42;">Tecnologias Utilizadas</span>
-
-### <span style="color:#fbbf24;">Frontend</span>
-* 🌐 **HTML5 e CSS3**
-* 🎨 **Tailwind CSS (via CDN)**
-* 💻 **JavaScript (Vanilla)**
-* 📚 **PDF.js (Mozilla)**
-
-### <span style="color:#fbbf24;">Backend</span>
-* 🐍 **Python 3.9+**
-* 🔥 **Flask e Flask-CORS**
-* 🤗 **Hugging Face Transformers**
-* 🧠 **PyTorch**
-* 🗣️ **NLTK**
-* 🔒 **pyOpenSSL**
-* 🚀 **Gunicorn**
-
----
-
-## 🚀 <span style="color:#10b981;">Instalação</span>
-
-### <span style="color:#6366f1;">Pré-requisitos</span>
-* Python 3.9+
-* pip
-* Git
-
-### <span style="color:#6366f1;">Passos</span>
-
-#### Backend
 ```bash
-git clone https://github.com/claudioc0/email-classifier-ai.git
-cd email-classifier-ai/project
+git clone https://github.com/claudioc0/ClearBox.git
+cd ClearBox
 python -m venv venv
-.\venv\Scripts\Activate.ps1
-pip install -r backend/requirements.txt
+venv\Scripts\activate          # Windows
+pip install -r requirements.txt
 python backend/app.py
 ```
 
-#### Frontend
-```bash
-cd project
-python -m http.server 8080
+O Flask serve a API e o frontend estático juntos — acesse [http://localhost:8000](http://localhost:8000).
+A porta pode ser trocada com a variável de ambiente `PORT`.
+
+> O download do modelo (~1.6 GB) acontece na primeira execução e é cacheado localmente.
+
+## API
+
+### `POST /classify`
+
+```json
+{
+  "content": "Texto do e-mail para classificar",
+  "source": "text"
+}
 ```
 
-Acesse: [http://localhost:8080](http://localhost:8080)
+```json
+{
+  "category": "Produtivo",
+  "confidence": 0.85,
+  "suggestedResponse": "Resposta sugerida...",
+  "reasoning": "Explicação da classificação...",
+  "processingTime": 0.15
+}
+```
 
-> ⚠️ O backend roda em https://localhost:8000. Na primeira vez, pode ser necessário aceitar o aviso de segurança no navegador (digite `thisisunsafe` no Chrome/Opera).
+### `GET /health`
+Status do serviço.
 
----
+## Melhorias futuras
 
-## 🧩 <span style="color:#6366f1;">Algoritmo</span>
-
-**Dois estágios para máxima precisão:**
-1. 🧠 **Classificação Primária com IA (DeBERTa)**
-2. 🛡️ **Lógica Híbrida** (verificação de palavras-chave spam)
-
----
-
-## 🌱 <span style="color:#22c55e;">Melhorias Futuras</span>
-
-* 🧠 **IA Explicável (XAI) com LIME**
-* 🛠️ **Fine-Tuning do modelo DeBERTa**
-* 🧪 **Testes Automatizados (unitários e integração)**
-* 🔄 **Pipeline CI/CD com GitHub Actions**
-* 📧 **Integração com APIs de e-mail (Gmail, Outlook)**
-
----
-
-<div align="center">
-  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" width="48" alt="Python Dev Icon"/>
-  <br>
-  <span style="color:#6366f1;"><strong>Desenvolvido por Claudio Colombo</strong></span><br>
-  Utilizando tecnologias modernas para classificação inteligente de emails.
-</div>
+- Testes automatizados (unitários e integração) — ainda não existem
+- Pipeline CI/CD
+- Fine-tuning do modelo para o domínio de e-mails corporativos
+- Integração com APIs de e-mail (Gmail, Outlook)
